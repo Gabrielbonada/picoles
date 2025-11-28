@@ -1,0 +1,303 @@
+<?php
+include 'check_session.php';
+check_session('usuario_producao'); // Apenas 'usuario_producao' pode acessar esta página
+$user_email = $_SESSION['usuario_email'] ?? 'Usuário';
+?>
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Área do Cliente - Fábrica de Picolés</title>
+
+    <!-- Fonts (mantive as suas) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Suas variáveis e estilos originais (copiados e mantidos) -->
+    <style>
+    /* ===== VARIÁVEIS CSS ===== */
+    :root {
+        --primary-color: #ed1c24;
+        --primary-dark: #c41820;
+        --secondary-color: #ffd700;
+        --accent-color: #ff6b9d;
+        --text-dark: #1a1a1a;
+        --text-light: #666666;
+        --bg-light: #f8f9fa;
+        --bg-white: #ffffff;
+        --border-color: #e0e0e0;
+        --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+        --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.12);
+        --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.15);
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ===== RESET E ESTILOS BASE ===== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+        font-family: 'Quicksand', sans-serif;
+        color: var(--text-dark);
+        background-color: var(--bg-white);
+        line-height: 1.6;
+        overflow-x: hidden;
+    }
+
+    /* ===== CONTAINER ===== */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+    /* ===== PARTÍCULAS DE FUNDO (placeholder) ===== */
+    .particles-bg {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: linear-gradient(135deg, #fff9f0 0%, #fff5e6 50%, #fffaed 100%);
+        z-index: -1; pointer-events: none;
+    }
+    .particles-bg::before {
+        content: ''; position: absolute; width: 100%; height: 100%;
+        background-image:
+            radial-gradient(circle at 20% 50%, rgba(237, 28, 36, 0.05) 0%, transparent 70%),
+            radial-gradient(circle at 80% 80%, rgba(255, 107, 157, 0.05) 0%, transparent 70%);
+        animation: float 20s ease-in-out infinite;
+    }
+    @keyframes float { 0%,100%{transform:translateY(0)}50%{transform:translateY(20px)} }
+
+    /* ===== CABEÇALHO ===== */
+    .header {
+        position: sticky; top: 0; z-index: 100;
+        background: rgba(255,255,255,0.95); backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border-color); box-shadow: var(--shadow-sm);
+    }
+    .header-container {
+        max-width: 1200px; margin: 0 auto; padding: 0 20px;
+        display: flex; justify-content: space-between; align-items: center; height: 70px;
+    }
+    .header-left { display:flex; align-items:center; gap: 40px; }
+    .logo { display:flex; align-items:center; gap:10px; font-size:24px; font-weight:700; color:var(--primary-color); text-decoration:none; transition:var(--transition); }
+    .logo:hover { transform: scale(1.05); }
+    .logo-icon { font-size:32px; animation:bounce 2s ease-in-out infinite; }
+    @keyframes bounce { 0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)} }
+    .logo-text { font-family:'Poppins',sans-serif; background:linear-gradient(135deg,var(--primary-color),var(--accent-color)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+
+    .nav { display:flex; gap:30px; }
+    .nav-link { color:var(--text-light); text-decoration:none; font-weight:500; transition:var(--transition); position:relative; }
+    .nav-link::after { content:''; position:absolute; bottom:-5px; left:0; width:0; height:2px; background:var(--primary-color); transition:var(--transition); }
+    .nav-link:hover { color:var(--primary-color); }
+    .nav-link:hover::after { width:100%; }
+
+    .header-right { display:flex; align-items:center; gap:20px; }
+    .language-selector { display:flex; align-items:center; gap:8px; padding:8px 12px; border-radius:20px; background:var(--bg-light); color:var(--text-dark); font-weight:600; cursor:pointer; transition:var(--transition); }
+    .language-selector:hover { background:var(--primary-color); color:white; }
+    .language-selector svg { width:16px; height:16px; }
+
+    /* ===== BOTÕES ===== */
+    .btn { display:inline-flex; align-items:center; justify-content:center; padding:12px 24px; border-radius:25px; font-weight:600; font-size:14px; text-decoration:none; border:none; cursor:pointer; transition:var(--transition); font-family:'Quicksand',sans-serif; }
+    .btn-primary { background: linear-gradient(135deg,var(--primary-color),var(--accent-color)); color:white; box-shadow:var(--shadow-md); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow:var(--shadow-lg); }
+    .btn-outline { border:2px solid var(--text-dark); color:var(--text-dark); background:transparent; }
+    .btn-large { padding:15px 40px; font-size:16px; }
+
+    /* ===== SEÇÃO HERO ===== */
+    .hero { min-height: calc(100vh - 70px); display:flex; align-items:center; padding:60px 20px; position:relative; overflow:hidden; }
+    .hero::before { content:''; position:absolute; top:-50%; right:-10%; width:600px; height:600px; background:radial-gradient(circle, rgba(237,28,36,0.1) 0%, transparent 70%); border-radius:50%; animation:rotate 20s linear infinite; }
+    @keyframes rotate { 0%{transform:rotate(0)}100%{transform:rotate(360deg)} }
+    .hero-content { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center; position:relative; z-index:1; }
+    .hero-text { display:flex; flex-direction:column; gap:20px; }
+    .hero-subtitle { font-size:16px; color:var(--primary-color); font-weight:700; display:flex; align-items:center; gap:8px; }
+    .hero-subtitle::before { content:'✨'; font-size:20px; }
+    .hero-title { font-family:'Poppins',sans-serif; font-size:64px; font-weight:800; line-height:1.2; color:var(--text-dark); animation:slideInUp 0.8s ease-out; }
+    @keyframes slideInUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+    .hero-description { font-size:16px; color:var(--text-light); line-height:1.8; animation:slideInUp 0.8s ease-out 0.2s both; }
+    .hero-image { position:relative; animation:slideInRight 0.8s ease-out 0.4s both; }
+    @keyframes slideInRight { from{opacity:0;transform:translateX(50px)} to{opacity:1;transform:translateX(0)} }
+    .hero-img { width:100%; height:auto; border-radius:20px; box-shadow:var(--shadow-lg); transition:var(--transition); }
+    .hero-img:hover { transform:scale(1.05); }
+
+    /* ===== SEÇÃO SOBRE ===== */
+    .about { padding:100px 20px; background:var(--bg-light); }
+    .section-title { font-family:'Poppins',sans-serif; font-size:48px; font-weight:800; text-align:center; margin-bottom:60px; color:var(--text-dark); }
+    .about-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:30px; }
+    .about-card { background:white; padding:40px 30px; border-radius:15px; text-align:center; box-shadow:var(--shadow-sm); transition:var(--transition); animation:fadeInUp 0.6s ease-out; }
+    @keyframes fadeInUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+    .about-card:hover { transform:translateY(-10px); box-shadow:var(--shadow-lg); }
+    .about-icon { font-size:48px; margin-bottom:15px; display:inline-block; }
+    .about-card h3 { font-family:'Poppins',sans-serif; font-size:24px; margin-bottom:15px; color:var(--text-dark); }
+    .about-card p { color:var(--text-light); line-height:1.8; }
+
+    /* ===== SEÇÃO PRODUTOS ===== */
+    .products { padding:100px 20px; background:white; }
+    .products-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:40px; }
+    .product-card { background:white; border-radius:15px; overflow:hidden; box-shadow:var(--shadow-sm); transition:var(--transition); animation:fadeInUp 0.6s ease-out; position:relative; }
+    .product-card:hover { transform:translateY(-15px); box-shadow:var(--shadow-lg); }
+    .product-image { width:100%; height:250px; overflow:hidden; background:var(--bg-light); }
+    .product-image img { width:100%; height:100%; object-fit:cover; transition:var(--transition); }
+    .product-card:hover .product-image img { transform:scale(1.1); }
+    .product-card h3 { font-family:'Poppins',sans-serif; font-size:22px; padding:20px 20px 10px; color:var(--text-dark); }
+    .product-card p { padding:0 20px 20px; color:var(--text-light); line-height:1.8; }
+
+    /* ===== SEÇÃO CONTATO ===== */
+    .contact { padding:100px 20px; background: linear-gradient(135deg, #fff9f0 0%, #fff5e6 100%); }
+    .contact-content { display:grid; grid-template-columns:1fr 1fr; gap:60px; margin-top:60px; }
+    .contact-info { display:flex; flex-direction:column; gap:30px; }
+    .contact-item { display:flex; gap:20px; animation:fadeInUp 0.6s ease-out; }
+    .contact-icon { font-size:32px; min-width:50px; text-align:center; }
+    .contact-item h4 { font-family:'Poppins',sans-serif; font-size:18px; margin-bottom:5px; color:var(--text-dark); }
+    .contact-item p { color:var(--text-light); }
+    .contact-form { display:flex; flex-direction:column; gap:20px; animation:fadeInUp 0.6s ease-out 0.1s both; }
+    .contact-form input, .contact-form textarea { padding:15px 20px; border:2px solid var(--border-color); border-radius:10px; font-family:'Quicksand',sans-serif; font-size:14px; transition:var(--transition); }
+    .contact-form input:focus, .contact-form textarea:focus { outline:none; border-color:var(--primary-color); box-shadow:0 0 0 3px rgba(237,28,36,0.1); }
+
+    /* ===== RODAPÉ ===== */
+    .footer { background:var(--text-dark); color:white; padding:40px 20px; text-align:center; }
+    .footer .container { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px; }
+    .social-links { display:flex; gap:20px; }
+    .social-link { color:white; text-decoration:none; transition:var(--transition); }
+    .social-link:hover { color:var(--primary-color); }
+
+    /* ===== RESPONSIVIDADE ===== */
+    @media (max-width: 768px) {
+        .hero-content { grid-template-columns:1fr; gap:40px; }
+        .hero-title { font-size:42px; }
+        .contact-content { grid-template-columns:1fr; gap:40px; }
+        .footer .container { flex-direction:column; }
+        .btn-large { width:100%; }
+    }
+    @media (max-width:480px) {
+        .header-left { flex-direction:column; gap:15px; }
+        .nav { flex-direction:column; gap:10px; }
+        .logo-text { display:none; }
+        .hero-title { font-size:32px; }
+        .hero-subtitle { font-size:14px; }
+        .section-title { font-size:28px; }
+        .btn { width:100%; }
+    }
+    </style>
+</head>
+<body>
+    <!-- Fundo com partículas animadas -->
+    <div id="particles-bg" class="particles-bg"></div>
+
+    <!-- Cabeçalho -->
+    <header class="header">
+        <div class="header-container">
+            <div class="header-left">
+                <div class="logo">
+                    <span class="logo-icon">🍦</span>
+                    <span class="logo-text">Fábrica de Picolés</span>
+                </div>
+                <nav class="nav">
+                    <a href="#home" class="nav-link">Home</a>
+                    <a href="#pedidos" class="nav-link">Meus Pedidos</a>
+                    <a href="#perfil" class="nav-link">Meu Perfil</a>
+                </nav>
+            </div>
+            <div class="header-right">
+                <div class="language-selector">
+                    <span>Bem-vindo, <?php echo htmlspecialchars($user_email); ?></span>
+                </div>
+                <a href="logout.php" class="btn btn-primary">Sair</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Seção Hero -->
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <div class="hero-text">
+                <span class="hero-subtitle">Olá! É bom ter você de volta</span>
+                <h1 class="hero-title">Área do Cliente<br>Seus Sabores</h1>
+                <p class="hero-description">Aqui você pode acompanhar seus pedidos, gerenciar seu perfil e explorar novos sabores exclusivos.</p>
+                <a href="#pedidos" class="btn btn-primary btn-large">Ver Meus Pedidos</a>
+            </div>
+            <div class="hero-image">
+                <img src="asstes/bolinhos-de-morango-vermelhos-e-bolinhos-amarelos-em-fundo-roxo_123827-35875.avif" class="hero-img">
+            </div>
+        </div>
+    </section>
+
+    <!-- Seção Meus Pedidos -->
+    <section id="pedidos" class="about">
+        <div class="container">
+            <h2 class="section-title">Meus Pedidos</h2>
+            <div class="about-grid">
+                <div class="about-card">
+                    <div class="about-icon">📦</div>
+                    <h3>Pedido #2024001</h3>
+                    <p>Status: Em Processamento</p>
+                    <p>Data: 25/11/2024</p>
+                </div>
+                <div class="about-card">
+                    <div class="about-icon">🚚</div>
+                    <h3>Pedido #2024002</h3>
+                    <p>Status: Em Transporte</p>
+                    <p>Data: 26/11/2024</p>
+                </div>
+                <div class="about-card">
+                    <div class="about-icon">✅</div>
+                    <h3>Pedido #2024003</h3>
+                    <p>Status: Entregue</p>
+                    <p>Data: 27/11/2024</p>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 40px;">
+                <a href="#" class="btn btn-outline">Ver Histórico Completo</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Seção Meu Perfil -->
+    <section id="perfil" class="contact">
+        <div class="container">
+            <h2 class="section-title">Meu Perfil</h2>
+            <div class="contact-content">
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <span class="contact-icon">👤</span>
+                        <div>
+                            <h4>Nome</h4>
+                            <p>Nome do Cliente</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <span class="contact-icon">✉️</span>
+                        <div>
+                            <h4>Email</h4>
+                            <p><?php echo htmlspecialchars($user_email); ?></p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <span class="contact-icon">📍</span>
+                        <div>
+                            <h4>Endereço de Entrega</h4>
+                            <p>Rua Exemplo, 123 - Cidade, Estado</p>
+                        </div>
+                    </div>
+                </div>
+                <form class="contact-form" id="profileForm">
+                    <input type="text" placeholder="Novo Nome" required>
+                    <input type="password" placeholder="Nova Senha" required>
+                    <textarea placeholder="Novo Endereço" rows="3" required></textarea>
+                    <button type="submit" class="btn btn-primary">Atualizar Perfil</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Rodapé -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Fábrica de Picolés. Todos os direitos reservados.</p>
+            <div class="social-links">
+                <a href="#" class="social-link">Facebook</a>
+                <a href="#" class="social-link">Instagram</a>
+                <a href="#" class="social-link">Twitter</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="particles.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>

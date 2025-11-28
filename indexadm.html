@@ -1,0 +1,20 @@
+<?php
+include 'check_session.php';
+check_session('admin'); // Apenas 'admin' pode acessar esta página
+?>
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Área do Administrador</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Bem-vindo, Administrador!</h1>
+        <p>Esta é a sua área exclusiva para gerenciamento do sistema.</p>
+        <a href="logout.php">Sair</a>
+    </div>
+</body>
+</html>
